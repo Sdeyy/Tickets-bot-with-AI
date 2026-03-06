@@ -109,7 +109,8 @@ module.exports = (app, client, passport) => {
     // ═══════════════════════════════════════════════════════════════════════════
     // GUILD DASHBOARD – OVERVIEW
     // ═══════════════════════════════════════════════════════════════════════════
-    app.get('/dashboard/:guildId', isAuthenticated, hasGuildAccess, async (req, res) => {
+    app.get('/dashboard/:guildId', isAuthenticated, hasGuildAccess, async (req, res, next) => {
+        try {
         const { guildId, botGuild } = res.locals;
         const [openCount, closedCount, panels, categories] = await Promise.all([
             Ticket.countDocuments({ guildId, status: 'open' }),
@@ -118,7 +119,9 @@ module.exports = (app, client, passport) => {
             TicketCategory.countDocuments({ guildId })
         ]);
         const recent = await Ticket.find({ guildId }).sort({ createdAt: -1 }).limit(5).lean();
+
         res.render('guild/index', { guildId, botGuild, openCount, closedCount, panels, categories, recent });
+        } catch (err) { next(err); }
     });
 
     // ═══════════════════════════════════════════════════════════════════════════
@@ -312,7 +315,8 @@ module.exports = (app, client, passport) => {
     // ═══════════════════════════════════════════════════════════════════════════
     // TICKETS / LOGS
     // ═══════════════════════════════════════════════════════════════════════════
-    app.get('/dashboard/:guildId/tickets', isAuthenticated, hasGuildAccess, async (req, res) => {
+    app.get('/dashboard/:guildId/tickets', isAuthenticated, hasGuildAccess, async (req, res, next) => {
+        try {
         const { guildId, botGuild } = res.locals;
         const page   = Math.max(1, parseInt(req.query.page) || 1);
         const limit  = 20;
@@ -327,6 +331,7 @@ module.exports = (app, client, passport) => {
 
         const pages = Math.ceil(total / limit);
         res.render('guild/tickets', { guildId, botGuild, tickets, total, page, pages, status });
+        } catch (err) { next(err); }
     });
 
     app.get('/dashboard/:guildId/tickets/:ticketId', isAuthenticated, hasGuildAccess, async (req, res) => {
@@ -342,11 +347,12 @@ module.exports = (app, client, passport) => {
     // ═══════════════════════════════════════════════════════════════════════════
     app.get('/dashboard/:guildId/settings', isAuthenticated, hasGuildAccess, async (req, res) => {
         const { guildId, botGuild } = res.locals;
-        const [guildDoc, guildChannels] = await Promise.all([
+        const [guildDoc, guildChannels, guildRoles] = await Promise.all([
             Guild.findOne({ guildId }).lean(),
-            fetchGuildChannels(client, guildId)
+            fetchGuildChannels(client, guildId),
+            fetchGuildRoles(client, guildId)
         ]);
-        res.render('guild/settings', { guildId, botGuild, guildDoc, guildChannels });
+        res.render('guild/settings', { guildId, botGuild, guildDoc, guildChannels, guildRoles });
     });
 
     app.post('/dashboard/:guildId/settings', isAuthenticated, hasGuildAccess, async (req, res) => {
@@ -361,6 +367,26 @@ module.exports = (app, client, passport) => {
         }, { upsert: true });
 
         res.redirect(`/dashboard/${guildId}/settings?success=saved`);
+    });
+
+    // Command config (AJAX)
+    const VALID_CMD_KEYS = ['close','reopen','claim','unclaim','rename','transcript','add','remove','delete'];
+    app.post('/dashboard/:guildId/settings/command/:key', isAuthenticated, hasGuildAccess, async (req, res) => {
+        const { guildId } = res.locals;
+        const { key } = req.params;
+        if (!VALID_CMD_KEYS.includes(key)) return res.status(400).json({ error: 'Invalid key' });
+        const { enabled, staffOnly, allowedChannels, disabledChannels, allowedRoles, disabledRoles } = req.body;
+        await Guild.findOneAndUpdate({ guildId }, {
+            [`commandConfigs.${key}`]: {
+                enabled:          enabled !== false && enabled !== 'false',
+                staffOnly:        staffOnly === true || staffOnly === 'true',
+                allowedChannels:  normalizeArray(allowedChannels),
+                disabledChannels: normalizeArray(disabledChannels),
+                allowedRoles:     normalizeArray(allowedRoles),
+                disabledRoles:    normalizeArray(disabledRoles),
+            }
+        }, { upsert: true });
+        res.json({ ok: true });
     });
 
     // ═══════════════════════════════════════════════════════════════════════════

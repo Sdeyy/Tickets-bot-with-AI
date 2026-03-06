@@ -67,7 +67,7 @@ activePage = 'overview';
                         <%= t.status %>
                     </span>
                     <span class="text-secondary">#<%= String(t.ticketNumber).padStart(4,'0') %></span>
-                    <span class="text-truncate">&lt;@<%= t.userId %>&gt;</span>
+                    <span class="text-truncate"><%= t.username || t.userId %></span>
                     <span class="ms-auto text-secondary text-nowrap" style="font-size:11px">
                         <%= new Date(t.createdAt).toLocaleDateString() %>
                     </span>

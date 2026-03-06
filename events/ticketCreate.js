@@ -65,6 +65,7 @@ async function createTicketChannel(guild, user, category, answers = [], panelId 
         guildId: guild.id,
         channelId: channel.id,
         userId: user.id,
+        username: user.username,
         categoryId: category._id,
         panelId,
         answers

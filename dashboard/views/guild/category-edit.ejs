@@ -85,9 +85,9 @@ activePage = 'categories';
         <div class="row g-3">
             <div class="col-md-4">
                 <label class="form-label small fw-semibold text-white">Staff Roles</label>
-                <select name="staffRoles" class="form-select form-control-dark" multiple size="5">
+                <select name="staffRoles" class="ms-select" multiple data-placeholder="Select roles...">
                     <% guildRoles.forEach(r => { %>
-                    <option value="<%= r.id %>" style="color:<%= r.color !== '#000000' ? r.color : 'inherit' %>"
+                    <option value="<%= r.id %>" data-color="<%= r.color %>"
                         <%= category.staffRoles?.includes(r.id) ? 'selected' : '' %>><%= r.name %></option>
                     <% }) %>
                 </select>
@@ -95,9 +95,9 @@ activePage = 'categories';
             </div>
             <div class="col-md-4">
                 <label class="form-label small fw-semibold text-white">Mention on Open</label>
-                <select name="mentionRoles" class="form-select form-control-dark" multiple size="5">
+                <select name="mentionRoles" class="ms-select" multiple data-placeholder="Select roles...">
                     <% guildRoles.forEach(r => { %>
-                    <option value="<%= r.id %>"
+                    <option value="<%= r.id %>" data-color="<%= r.color %>"
                         <%= category.mentionRoles?.includes(r.id) ? 'selected' : '' %>><%= r.name %></option>
                     <% }) %>
                 </select>
@@ -105,16 +105,16 @@ activePage = 'categories';
             </div>
             <div class="col-md-4">
                 <label class="form-label small fw-semibold text-white">Viewer Roles</label>
-                <select name="viewerRoles" class="form-select form-control-dark" multiple size="5">
+                <select name="viewerRoles" class="ms-select" multiple data-placeholder="Select roles...">
                     <% guildRoles.forEach(r => { %>
-                    <option value="<%= r.id %>"
+                    <option value="<%= r.id %>" data-color="<%= r.color %>"
                         <%= category.viewerRoles?.includes(r.id) ? 'selected' : '' %>><%= r.name %></option>
                     <% }) %>
                 </select>
                 <div class="form-text text-secondary">View-only access.</div>
             </div>
         </div>
-        <div class="form-text text-secondary mt-2"><small>Hold <kbd>Ctrl</kbd> / <kbd>Cmd</kbd> to select multiple.</small></div>
+        <div class="form-text text-secondary mt-2"><small>Click a field to open the role picker.</small></div>
     </div>
 
     <!-- Behaviour -->

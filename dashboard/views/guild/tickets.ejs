@@ -36,7 +36,7 @@ activePage = 'tickets';
         <tr>
             <td class="px-4 text-secondary fw-mono">#<%= String(t.ticketNumber).padStart(4,'0') %></td>
             <td><span class="text-white"><%= t.categoryId?.label || '—' %></span></td>
-            <td class="text-secondary"><code>&lt;@<%= t.userId %>&gt;</code></td>
+            <td class="text-secondary"><%= t.username || t.userId %></td>
             <td>
                 <span class="badge <%= t.status === 'open' ? 'bg-success' : t.status === 'closed' ? 'bg-secondary' : 'bg-danger' %>">
                     <%= t.status %>

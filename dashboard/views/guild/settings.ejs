@@ -60,4 +60,245 @@ activePage = 'settings';
 </div>
 </form>
 
+<!-- ═══ Command Configs ══════════════════════════════════════════════════════ -->
+<div class="mt-5">
+    <h6 class="fw-bold mb-1 text-white"><i class="bi bi-sliders me-2 text-secondary"></i>Command Configs</h6>
+    <p class="small text-secondary mb-3">Configure per-command permissions, allowed channels and role restrictions.</p>
+
+    <%
+    // fields controls which sections appear in the config modal for each command.
+    // staffOnly    → "Support Team Only" toggle
+    // allowedRoles → roles that may use this command (empty = everyone)
+    // disabledRoles→ roles explicitly blocked
+    // allowedChannels / disabledChannels → channel restrictions
+    const cmdList = [
+        { key: 'close',      icon: 'bi-lock',              label: 'Close',        desc: 'Close an open ticket',
+          fields: ['staffOnly', 'allowedRoles'] },
+        { key: 'reopen',     icon: 'bi-unlock',            label: 'Re-Open',      desc: 'Reopen a closed ticket',
+          fields: ['staffOnly', 'allowedRoles'] },
+        { key: 'claim',      icon: 'bi-hand-index-thumb',  label: 'Claim Ticket', desc: 'Assign a ticket to yourself',
+          fields: ['allowedRoles'] },
+        { key: 'unclaim',    icon: 'bi-x-circle',          label: 'Unclaim',      desc: 'Release a claimed ticket',
+          fields: ['allowedRoles'] },
+        { key: 'rename',     icon: 'bi-pencil',            label: 'Rename',       desc: 'Rename the ticket channel',
+          fields: ['staffOnly', 'allowedRoles'] },
+        { key: 'transcript', icon: 'bi-file-earmark-code', label: 'Transcript',   desc: 'Generate a transcript of the ticket',
+          fields: ['staffOnly', 'allowedRoles'] },
+        { key: 'add',        icon: 'bi-person-plus',       label: 'Add User',     desc: 'Add a user to a ticket',
+          fields: ['staffOnly', 'allowedRoles', 'disabledRoles'] },
+        { key: 'remove',     icon: 'bi-person-dash',       label: 'Remove User',  desc: 'Remove a user from a ticket',
+          fields: ['staffOnly', 'allowedRoles', 'disabledRoles'] },
+        { key: 'delete',     icon: 'bi-trash',             label: 'Delete',       desc: 'Permanently delete the ticket channel',
+          fields: ['allowedRoles'] },
+    ];
+    %>
+    <div class="row g-2">
+    <% cmdList.forEach(cmd => {
+        const cfg = guildDoc?.commandConfigs?.[cmd.key] || {};
+    %>
+        <div class="col-md-6 col-lg-4">
+            <div class="cmd-card" data-cmd-key="<%= cmd.key %>"
+                 data-cmd-label="<%= cmd.label %>"
+                 data-cmd-fields='<%- JSON.stringify(cmd.fields) %>'
+                 data-cmd-cfg='<%- JSON.stringify(cfg) %>'>
+                <div class="cmd-card-icon"><i class="bi <%= cmd.icon %>"></i></div>
+                <div class="flex-grow-1 min-w-0">
+                    <div class="fw-semibold text-white small"><%= cmd.label %></div>
+                    <div class="text-secondary" style="font-size:12px"><%= cmd.desc %></div>
+                </div>
+                <i class="bi bi-chevron-right cmd-card-chevron"></i>
+            </div>
+        </div>
+    <% }) %>
+    </div>
+</div>
+
+<!-- Modal backdrop + centered panel -->
+<div class="cmd-drawer-backdrop" id="drawerBackdrop">
+<div class="cmd-drawer" id="cmdDrawer">
+    <div class="cmd-drawer-header">
+        <div>
+            <div class="fw-bold text-white" id="drawerTitle">Command</div>
+            <div class="small text-secondary">/ticket <span id="drawerKey"></span></div>
+        </div>
+        <button class="btn btn-sm btn-outline-secondary" id="drawerClose"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="cmd-drawer-body">
+        <!-- Toggles -->
+        <div class="mb-4">
+            <div class="cmd-toggle-row" id="sectionEnabled">
+                <div>
+                    <div class="fw-semibold text-white small">Enabled</div>
+                    <div class="text-secondary" style="font-size:12px">Allow this command to be used</div>
+                </div>
+                <div class="form-check form-switch mb-0">
+                    <input class="form-check-input" type="checkbox" role="switch" id="cfgEnabled" checked>
+                </div>
+            </div>
+            <div class="cmd-toggle-row" id="sectionStaffOnly">
+                <div>
+                    <div class="fw-semibold text-white small">Support Team Only</div>
+                    <div class="text-secondary" style="font-size:12px">Restrict to configured staff roles only</div>
+                </div>
+                <div class="form-check form-switch mb-0">
+                    <input class="form-check-input" type="checkbox" role="switch" id="cfgStaffOnly">
+                </div>
+            </div>
+        </div>
+        <!-- Role selects -->
+        <div class="mb-3" id="sectionAllowedRoles">
+            <label class="form-label small fw-semibold text-white">Allowed Roles</label>
+            <select id="cfgAllowedRoles" class="ms-select" multiple data-placeholder="Select roles...">
+                <% guildRoles.forEach(r => { %>
+                <option value="<%= r.id %>" data-color="<%= r.color %>"><%= r.name %></option>
+                <% }) %>
+            </select>
+            <div class="form-text text-secondary">Who can use this command (empty = everyone allowed)</div>
+        </div>
+        <div class="mb-3" id="sectionDisabledRoles">
+            <label class="form-label small fw-semibold text-white">Blocked Roles</label>
+            <select id="cfgDisabledRoles" class="ms-select" multiple data-placeholder="Select roles...">
+                <% guildRoles.forEach(r => { %>
+                <option value="<%= r.id %>" data-color="<%= r.color %>"><%= r.name %></option>
+                <% }) %>
+            </select>
+            <div class="form-text text-secondary">Roles that cannot use this command</div>
+        </div>
+        <!-- Channel selects -->
+        <div class="mb-3" id="sectionAllowedChannels">
+            <label class="form-label small fw-semibold text-white">Allowed Channels</label>
+            <select id="cfgAllowedChannels" class="ms-select" multiple data-placeholder="Select channels...">
+                <% guildChannels.filter(c => c.type === 0).forEach(c => { %>
+                <option value="<%= c.id %>">#<%= c.name %></option>
+                <% }) %>
+            </select>
+            <div class="form-text text-secondary">Limit to these channels (empty = all channels)</div>
+        </div>
+        <div class="mb-3" id="sectionDisabledChannels">
+            <label class="form-label small fw-semibold text-white">Disabled Channels</label>
+            <select id="cfgDisabledChannels" class="ms-select" multiple data-placeholder="Select channels...">
+                <% guildChannels.filter(c => c.type === 0).forEach(c => { %>
+                <option value="<%= c.id %>">#<%= c.name %></option>
+                <% }) %>
+            </select>
+            <div class="form-text text-secondary">Block the command in these channels</div>
+        </div>
+    </div>
+    <div class="cmd-drawer-footer">
+        <button class="btn btn-primary w-100" id="drawerSave">
+            <i class="bi bi-floppy me-2"></i>Save
+        </button>
+    </div>
+</div>
+</div><!-- /cmd-drawer-backdrop -->
+
+<script>
+(function () {
+    const backdrop = document.getElementById('drawerBackdrop');
+    const drawer   = document.getElementById('cmdDrawer');
+    let currentKey    = null;
+    let currentFields = [];
+    const guildId     = '<%= guildId %>';
+
+    // section-id → field key
+    const SECTIONS = {
+        sectionStaffOnly:       'staffOnly',
+        sectionAllowedRoles:    'allowedRoles',
+        sectionDisabledRoles:   'disabledRoles',
+        sectionAllowedChannels: 'allowedChannels',
+        sectionDisabledChannels:'disabledChannels',
+    };
+
+    function applyFields(fields) {
+        // enabled is always shown
+        Object.entries(SECTIONS).forEach(([id, key]) => {
+            const el = document.getElementById(id);
+            if (el) el.style.display = fields.includes(key) ? '' : 'none';
+        });
+    }
+
+    function openDrawer(key, label, cfg, fields) {
+        currentKey    = key;
+        currentFields = fields;
+        document.getElementById('drawerTitle').textContent = label;
+        document.getElementById('drawerKey').textContent   = key;
+        document.getElementById('cfgEnabled').checked   = cfg.enabled !== false;
+        document.getElementById('cfgStaffOnly').checked = !!cfg.staffOnly;
+        setSelected('cfgAllowedChannels',  cfg.allowedChannels  || []);
+        setSelected('cfgDisabledChannels', cfg.disabledChannels || []);
+        setSelected('cfgAllowedRoles',     cfg.allowedRoles     || []);
+        setSelected('cfgDisabledRoles',    cfg.disabledRoles    || []);
+        applyFields(fields);
+        backdrop.classList.add('open');
+    }
+
+    function closeDrawer() {
+        backdrop.classList.remove('open');
+        currentKey = null;
+    }
+
+    function setSelected(id, values) {
+        const el = document.getElementById(id);
+        Array.from(el.options).forEach(o => { o.selected = values.includes(o.value); });
+        el._msInstance?.refresh();
+    }
+
+    function getSelected(id) {
+        return Array.from(document.getElementById(id).selectedOptions).map(o => o.value);
+    }
+
+    document.querySelectorAll('.cmd-card').forEach(card => {
+        card.addEventListener('click', () => {
+            openDrawer(
+                card.dataset.cmdKey,
+                card.dataset.cmdLabel,
+                JSON.parse(card.dataset.cmdCfg    || '{}'),
+                JSON.parse(card.dataset.cmdFields  || '[]')
+            );
+        });
+    });
+
+    document.getElementById('drawerClose').addEventListener('click', closeDrawer);
+    backdrop.addEventListener('click', e => { if (e.target === backdrop) closeDrawer(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+
+    document.getElementById('drawerSave').addEventListener('click', async () => {
+        if (!currentKey) return;
+        const btn = document.getElementById('drawerSave');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+
+        const has = f => currentFields.includes(f);
+        const payload = {
+            enabled:  document.getElementById('cfgEnabled').checked,
+            staffOnly: has('staffOnly') ? document.getElementById('cfgStaffOnly').checked : false,
+            allowedRoles:     has('allowedRoles')     ? getSelected('cfgAllowedRoles')     : [],
+            disabledRoles:    has('disabledRoles')    ? getSelected('cfgDisabledRoles')    : [],
+            allowedChannels:  has('allowedChannels')  ? getSelected('cfgAllowedChannels')  : [],
+            disabledChannels: has('disabledChannels') ? getSelected('cfgDisabledChannels') : [],
+        };
+
+        try {
+            const res = await fetch(`/dashboard/${guildId}/settings/command/${currentKey}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (!res.ok) throw new Error();
+            const card = document.querySelector(`.cmd-card[data-cmd-key="${currentKey}"]`);
+            if (card) card.dataset.cmdCfg = JSON.stringify(payload);
+            btn.innerHTML = '<i class="bi bi-check-lg me-2"></i>Saved!';
+            setTimeout(() => {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="bi bi-floppy me-2"></i>Save';
+            }, 1500);
+        } catch {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-exclamation-triangle me-2"></i>Error — try again';
+            setTimeout(() => { btn.innerHTML = '<i class="bi bi-floppy me-2"></i>Save'; }, 2000);
+        }
+    });
+}());
+</script>
+
 

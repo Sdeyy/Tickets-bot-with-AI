@@ -59,6 +59,7 @@ module.exports = (client) => {
         res.locals.req       = req;      // expose req for flash messages
         res.locals.botName   = client.user?.username || 'Ticket Bot';
         res.locals.botAvatar = client.user?.displayAvatarURL({ size: 64, dynamic: true }) || '';
+        res.locals.userMap   = {}; // default – overridden by routes that resolve usernames
         // Defaults so partials don't throw when guild-specific pages haven't set them
         if (!('guildId'    in res.locals)) res.locals.guildId   = undefined;
         if (!('botGuild'   in res.locals)) res.locals.botGuild  = undefined;

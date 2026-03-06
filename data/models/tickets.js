@@ -6,6 +6,7 @@ const TicketSchema = new Schema({
     guildId: { type: String, required: true, index: true },
     channelId: { type: String, required: true, unique: true },
     userId: { type: String, required: true, index: true },
+    username: { type: String, default: null },
 
     // References
     categoryId: { type: Schema.Types.ObjectId, ref: 'TicketCategory', default: null },
