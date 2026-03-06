@@ -1,0 +1,88 @@
+<%
+title = 'Ticket Logs';
+activePage = 'tickets';
+%>
+
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <div>
+        <h5 class="fw-bold mb-1">Ticket Logs</h5>
+        <p class="text-secondary small mb-0"><%= total %> total ticket(s) found.</p>
+    </div>
+    <form method="GET" action="/dashboard/<%= guildId %>/tickets" class="d-flex gap-2">
+        <select name="status" class="form-select form-control-dark form-select-sm" onchange="this.form.submit()">
+            <option value="all"    <%= status === 'all'    ? 'selected' : '' %>>All</option>
+            <option value="open"   <%= status === 'open'   ? 'selected' : '' %>>Open</option>
+            <option value="closed" <%= status === 'closed' ? 'selected' : '' %>>Closed</option>
+            <option value="deleted"<%= status === 'deleted'? 'selected' : '' %>>Deleted</option>
+        </select>
+    </form>
+</div>
+
+<div class="card-dark overflow-hidden mb-4">
+    <table class="table table-dark table-hover mb-0 tickets-table">
+        <thead>
+            <tr>
+                <th class="py-3 px-4">#</th>
+                <th class="py-3">Category</th>
+                <th class="py-3">Opened By</th>
+                <th class="py-3">Status</th>
+                <th class="py-3">Opened</th>
+                <th class="py-3">Closed</th>
+                <th class="py-3"></th>
+            </tr>
+        </thead>
+        <tbody>
+        <% if (tickets.length) { tickets.forEach(t => { %>
+        <tr>
+            <td class="px-4 text-secondary fw-mono">#<%= String(t.ticketNumber).padStart(4,'0') %></td>
+            <td><span class="text-white"><%= t.categoryId?.label || '—' %></span></td>
+            <td class="text-secondary"><code>&lt;@<%= t.userId %>&gt;</code></td>
+            <td>
+                <span class="badge <%= t.status === 'open' ? 'bg-success' : t.status === 'closed' ? 'bg-secondary' : 'bg-danger' %>">
+                    <%= t.status %>
+                </span>
+            </td>
+            <td class="text-secondary small"><%= new Date(t.createdAt).toLocaleString() %></td>
+            <td class="text-secondary small"><%= t.closedAt ? new Date(t.closedAt).toLocaleString() : '—' %></td>
+            <td>
+                <a href="/dashboard/<%= guildId %>/tickets/<%= t._id %>" class="btn btn-sm btn-outline-secondary py-0 px-2">
+                    <i class="bi bi-eye" style="font-size:12px"></i>
+                </a>
+            </td>
+        </tr>
+        <% }) } else { %>
+        <tr>
+            <td colspan="7" class="text-center text-secondary py-5">
+                <i class="bi bi-ticket-perforated d-block fs-2 mb-2"></i>
+                No tickets found.
+            </td>
+        </tr>
+        <% } %>
+        </tbody>
+    </table>
+</div>
+
+<!-- Pagination -->
+<% if (pages > 1) { %>
+<nav>
+    <ul class="pagination pagination-sm justify-content-center">
+        <li class="page-item <%= page <= 1 ? 'disabled' : '' %>">
+            <a class="page-link bg-dark border-secondary text-white" href="?page=<%= page-1 %>&status=<%= status %>">
+                <i class="bi bi-chevron-left"></i>
+            </a>
+        </li>
+        <% for (let i = 1; i <= pages; i++) { %>
+        <li class="page-item <%= i === page ? 'active' : '' %>">
+            <a class="page-link bg-dark border-secondary text-white" href="?page=<%= i %>&status=<%= status %>"><%= i %></a>
+        </li>
+        <% } %>
+        <li class="page-item <%= page >= pages ? 'disabled' : '' %>">
+            <a class="page-link bg-dark border-secondary text-white" href="?page=<%= page+1 %>&status=<%= status %>">
+                <i class="bi bi-chevron-right"></i>
+            </a>
+        </li>
+    </ul>
+</nav>
+<% } %>
+
+

@@ -1,0 +1,54 @@
+<%
+title = 'Select Server';
+activePage = '';
+%>
+
+<div class="mb-4">
+    <h5 class="fw-bold mb-1">Your Servers</h5>
+    <p class="text-secondary small mb-0">Select a server to configure. Only servers where you have <strong>Manage Server</strong> permission are shown.</p>
+</div>
+
+<div class="row g-3">
+<% guilds.forEach(g => { %>
+    <div class="col-sm-6 col-md-4 col-lg-3">
+        <% if (g.botPresent) { %>
+        <a href="/dashboard/<%= g.id %>" class="text-decoration-none">
+        <% } %>
+        <div class="server-card d-flex align-items-center gap-3 p-3 h-100 <%= !g.botPresent ? 'server-card-inactive' : '' %>">
+            <% if (g.iconURL) { %>
+                <img src="<%= g.iconURL %>" class="rounded-circle flex-shrink-0" width="48" height="48" alt="">
+            <% } else { %>
+                <div class="rounded-circle flex-shrink-0 d-flex align-items-center justify-content-center fw-bold"
+                     style="width:48px;height:48px;background:#5865F2;font-size:18px"><%= g.name.charAt(0) %></div>
+            <% } %>
+            <div class="flex-grow-1 min-w-0">
+                <div class="fw-semibold text-white text-truncate"><%= g.name %></div>
+                <% if (g.botPresent) { %>
+                <span class="badge bg-success small">Bot Active</span>
+                <% } else { %>
+                <span class="badge bg-secondary small">Not Added</span>
+                <% } %>
+            </div>
+            <% if (!g.botPresent) { %>
+            <a href="https://discord.com/oauth2/authorize?client_id=<%= client.user?.id %>&permissions=8&scope=bot%20applications.commands&guild_id=<%= g.id %>"
+               target="_blank" class="btn btn-sm btn-outline-primary" onclick="event.stopPropagation()">
+                <i class="bi bi-plus"></i>
+            </a>
+            <% } %>
+        </div>
+        <% if (g.botPresent) { %>
+        </a>
+        <% } %>
+    </div>
+<% }) %>
+<% if (!guilds.length) { %>
+<div class="col-12">
+    <div class="empty-state text-center py-5">
+        <i class="bi bi-server fs-1 text-secondary mb-3 d-block"></i>
+        <p class="text-secondary">You have no manageable servers yet.</p>
+    </div>
+</div>
+<% } %>
+</div>
+
+

@@ -1,0 +1,79 @@
+<%
+title = 'Panels';
+activePage = 'panels';
+%>
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h5 class="fw-bold mb-1">Ticket Panels</h5>
+        <p class="text-secondary small mb-0">Panels are embed messages deployed to channels. Users click buttons to open tickets.</p>
+    </div>
+    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createPanelModal">
+        <i class="bi bi-plus-circle me-1"></i>New Panel
+    </button>
+</div>
+
+<% if (panels.length) { %>
+<div class="row g-3">
+<% panels.forEach(p => { %>
+<div class="col-md-6 col-lg-4">
+    <div class="card-dark p-4 h-100 d-flex flex-column">
+        <div class="d-flex align-items-start gap-2 mb-2">
+            <div class="flex-grow-1">
+                <h6 class="fw-bold mb-0 text-white"><%= p.name %></h6>
+                <p class="small text-secondary mb-0 mt-1 text-truncate"><%= p.embed?.description || 'No description' %></p>
+            </div>
+            <% if (p.channelId && p.messageId) { %>
+            <span class="badge bg-success flex-shrink-0">Live</span>
+            <% } else { %>
+            <span class="badge bg-secondary flex-shrink-0">Not Deployed</span>
+            <% } %>
+        </div>
+        <div class="mt-auto pt-3 d-flex gap-2">
+            <a href="/dashboard/<%= guildId %>/panels/<%= p._id %>" class="btn btn-sm btn-outline-primary flex-grow-1">
+                <i class="bi bi-pencil me-1"></i>Edit
+            </a>
+            <form method="POST" action="/dashboard/<%= guildId %>/panels/<%= p._id %>/delete" class="d-inline"
+                  onsubmit="return confirm('Delete panel «<%= p.name %>»? This cannot be undone.')">
+                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+            </form>
+        </div>
+    </div>
+</div>
+<% }) %>
+</div>
+<% } else { %>
+<div class="empty-state text-center py-5">
+    <i class="bi bi-layout-text-window-reverse fs-1 text-secondary mb-3 d-block"></i>
+    <p class="text-secondary mb-3">No panels yet. Create one to get started.</p>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createPanelModal">
+        <i class="bi bi-plus-circle me-1"></i>Create Panel
+    </button>
+</div>
+<% } %>
+
+<!-- Create modal -->
+<div class="modal fade" id="createPanelModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form method="POST" action="/dashboard/<%= guildId %>/panels">
+            <div class="modal-content modal-dark">
+                <div class="modal-header border-secondary">
+                    <h6 class="modal-title fw-bold">New Panel</h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <label class="form-label small fw-semibold text-white">Panel Name</label>
+                    <input type="text" name="name" class="form-control form-control-dark"
+                           placeholder="e.g. Main Support Panel" maxlength="50" required>
+                    <div class="form-text text-secondary">Used for identification in the dashboard and <code>/ticket setup-panel</code>.</div>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+

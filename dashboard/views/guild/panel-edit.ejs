@@ -1,0 +1,170 @@
+<%
+title = 'Edit Panel – ' + panel.name;
+activePage = 'panels';
+%>
+
+<div class="d-flex align-items-center gap-2 mb-4">
+    <a href="/dashboard/<%= guildId %>/panels" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i></a>
+    <div>
+        <h5 class="fw-bold mb-0"><%= panel.name %></h5>
+        <small class="text-secondary">Panel Editor</small>
+    </div>
+    <% if (panel.channelId && panel.messageId) { %>
+    <span class="badge bg-success ms-2">Live</span>
+    <% } else { %>
+    <span class="badge bg-secondary ms-2">Not Deployed</span>
+    <% } %>
+</div>
+
+<form method="POST" action="/dashboard/<%= guildId %>/panels/<%= panel._id %>">
+<div class="row g-4">
+
+    <!-- Left: Settings -->
+    <div class="col-lg-7">
+        <!-- Basic -->
+        <div class="card-dark p-4 mb-4">
+            <h6 class="fw-bold mb-3 text-white"><i class="bi bi-info-circle me-2 text-secondary"></i>Panel Info</h6>
+            <div class="mb-3">
+                <label class="form-label small fw-semibold text-white">Panel Name</label>
+                <input type="text" name="name" class="form-control form-control-dark" value="<%= panel.name %>" maxlength="50" required>
+            </div>
+        </div>
+
+        <!-- Embed -->
+        <div class="card-dark p-4 mb-4">
+            <h6 class="fw-bold mb-3 text-white"><i class="bi bi-card-text me-2 text-secondary"></i>Embed</h6>
+            <div class="row g-3">
+                <div class="col-12">
+                    <label class="form-label small fw-semibold text-white">Title</label>
+                    <input type="text" name="title" class="form-control form-control-dark" value="<%= panel.embed?.title || '🎫 Support Center' %>" maxlength="256" id="previewTitle">
+                </div>
+                <div class="col-12">
+                    <label class="form-label small fw-semibold text-white">Description</label>
+                    <textarea name="description" class="form-control form-control-dark" rows="4" maxlength="4096" id="previewDescription"><%= panel.embed?.description || '' %></textarea>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold text-white">Accent Colour</label>
+                    <div class="input-group">
+                        <input type="color" name="color" class="form-control form-control-dark form-control-color p-1"
+                               value="<%= panel.embed?.color || '#5865F2' %>" style="max-width:50px" id="previewColor">
+                        <input type="text" class="form-control form-control-dark" value="<%= panel.embed?.color || '#5865F2' %>" readonly id="colorText">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold text-white">Footer Text</label>
+                    <input type="text" name="footer" class="form-control form-control-dark" value="<%= panel.embed?.footer || '' %>" maxlength="2048" id="previewFooter">
+                </div>
+                <div class="col-12">
+                    <label class="form-label small fw-semibold text-white">Thumbnail URL</label>
+                    <input type="url" name="thumbnail" class="form-control form-control-dark" value="<%= panel.embed?.thumbnail || '' %>" placeholder="https://...">
+                </div>
+                <div class="col-12">
+                    <label class="form-label small fw-semibold text-white">Image URL</label>
+                    <input type="url" name="image" class="form-control form-control-dark" value="<%= panel.embed?.image || '' %>" placeholder="https://...">
+                </div>
+                <div class="col-12">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="timestamp" id="chkTimestamp" <%= panel.embed?.timestamp !== false ? 'checked' : '' %>>
+                        <label class="form-check-label small text-white" for="chkTimestamp">Show timestamp</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Categories -->
+        <div class="card-dark p-4 mb-4">
+            <h6 class="fw-bold mb-1 text-white"><i class="bi bi-folder2 me-2 text-secondary"></i>Categories</h6>
+            <p class="small text-secondary mb-3">Select which categories appear as buttons on this panel (max 25).</p>
+            <% if (allCategories.length) { %>
+            <div class="d-flex flex-column gap-2">
+            <% allCategories.forEach(cat => {
+                const isSelected = panel.categories?.some(c => c._id?.toString() === cat._id.toString() || c?.toString() === cat._id.toString());
+            %>
+            <div class="d-flex align-items-center gap-2 p-2 rounded" style="background:#1e1f2e">
+                <input class="form-check-input mt-0" type="checkbox" name="categories" value="<%= cat._id %>"
+                       id="cat_<%= cat._id %>" <%= isSelected ? 'checked' : '' %>>
+                <label class="form-check-label text-white flex-grow-1" for="cat_<%= cat._id %>">
+                    <span class="me-1"><%= cat.emoji %></span> <%= cat.label %>
+                    <% if (!cat.enabled) { %><span class="badge bg-secondary ms-1">Disabled</span><% } %>
+                </label>
+                <a href="/dashboard/<%= guildId %>/categories/<%= cat._id %>" class="btn btn-sm btn-outline-secondary py-0 px-1" target="_blank">
+                    <i class="bi bi-pencil" style="font-size:11px"></i>
+                </a>
+            </div>
+            <% }) %>
+            </div>
+            <% } else { %>
+            <p class="text-secondary small mb-0">
+                No categories yet. <a href="/dashboard/<%= guildId %>/categories">Create a category</a> first.
+            </p>
+            <% } %>
+        </div>
+    </div>
+
+    <!-- Right: Live preview + deploy -->
+    <div class="col-lg-5">
+        <!-- Embed preview -->
+        <div class="card-dark p-4 mb-4">
+            <h6 class="fw-bold mb-3 text-white"><i class="bi bi-eye me-2 text-secondary"></i>Preview</h6>
+            <div class="embed-preview" id="embedPreview">
+                <div class="embed-bar" id="previewBar" style="background:<%= panel.embed?.color || '#5865F2' %>"></div>
+                <div class="embed-body">
+                    <div class="embed-title fw-bold" id="previewTitleDisplay"><%= panel.embed?.title || '🎫 Support Center' %></div>
+                    <div class="embed-desc text-secondary mt-1" id="previewDescDisplay"><%= panel.embed?.description || '' %></div>
+                    <div class="embed-footer text-secondary mt-2 small" id="previewFooterDisplay"><%= panel.embed?.footer || '' %></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Deploy info -->
+        <div class="card-dark p-4 mb-4">
+            <h6 class="fw-bold mb-2 text-white"><i class="bi bi-send me-2 text-secondary"></i>Deploy</h6>
+            <p class="small text-secondary mb-3">
+                To deploy this panel, use the slash command in your Discord server:
+            </p>
+            <div class="code-block mb-3">/ticket setup-panel &lt;channel&gt; panel-name:<%= panel.name %></div>
+            <% if (panel.channelId && panel.messageId) { %>
+            <div class="alert alert-success py-2 small mb-0">
+                <i class="bi bi-check-circle me-1"></i>
+                Panel is live. Saving changes will automatically update the Discord message.
+            </div>
+            <% } else { %>
+            <div class="alert alert-secondary py-2 small mb-0">
+                <i class="bi bi-info-circle me-1"></i>
+                Panel has not been deployed yet.
+            </div>
+            <% } %>
+        </div>
+
+        <!-- Save -->
+        <button type="submit" class="btn btn-primary w-100">
+            <i class="bi bi-floppy me-2"></i>Save Changes
+        </button>
+    </div>
+
+</div>
+</form>
+
+<script>
+// Live embed preview
+const titleInput   = document.getElementById('previewTitle');
+const descInput    = document.getElementById('previewDescription');
+const footerInput  = document.getElementById('previewFooter');
+const colorInput   = document.querySelector('input[name=color]');
+const colorText    = document.getElementById('colorText');
+const titleDisplay  = document.getElementById('previewTitleDisplay');
+const descDisplay   = document.getElementById('previewDescDisplay');
+const footerDisplay = document.getElementById('previewFooterDisplay');
+const bar           = document.getElementById('previewBar');
+
+function updatePreview() {
+    titleDisplay.textContent  = titleInput.value  || '🎫 Support Center';
+    descDisplay.textContent   = descInput.value   || '';
+    footerDisplay.textContent = footerInput.value || '';
+    bar.style.background      = colorInput.value;
+    colorText.value           = colorInput.value;
+}
+[titleInput, descInput, footerInput, colorInput].forEach(el => el.addEventListener('input', updatePreview));
+</script>
+
+

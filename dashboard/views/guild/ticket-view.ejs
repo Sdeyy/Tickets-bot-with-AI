@@ -1,0 +1,82 @@
+<%
+title = 'Ticket #' + String(ticket.ticketNumber).padStart(4,'0');
+activePage = 'tickets';
+%>
+
+<div class="d-flex align-items-center gap-2 mb-4">
+    <a href="/dashboard/<%= guildId %>/tickets" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i></a>
+    <div>
+        <h5 class="fw-bold mb-0">Ticket #<%= String(ticket.ticketNumber).padStart(4,'0') %></h5>
+        <small class="text-secondary"><%= ticket.categoryId?.label || 'Unknown Category' %></small>
+    </div>
+    <span class="badge ms-2 <%= ticket.status === 'open' ? 'bg-success' : ticket.status === 'closed' ? 'bg-secondary' : 'bg-danger' %>">
+        <%= ticket.status %>
+    </span>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card-dark p-4 mb-4">
+            <h6 class="fw-bold mb-3 text-white"><i class="bi bi-info-circle me-2 text-secondary"></i>Details</h6>
+            <dl class="row small mb-0">
+                <dt class="col-5 text-secondary">Opened by</dt>
+                <dd class="col-7 text-white mb-2"><code>&lt;@<%= ticket.userId %>&gt;</code></dd>
+                <dt class="col-5 text-secondary">Category</dt>
+                <dd class="col-7 text-white mb-2"><%= ticket.categoryId?.label || '—' %></dd>
+                <dt class="col-5 text-secondary">Channel</dt>
+                <dd class="col-7 text-white mb-2"><code>#<%= ticket.channelId %></code></dd>
+                <dt class="col-5 text-secondary">Opened</dt>
+                <dd class="col-7 text-white mb-2"><%= new Date(ticket.createdAt).toLocaleString() %></dd>
+                <% if (ticket.closedAt) { %>
+                <dt class="col-5 text-secondary">Closed</dt>
+                <dd class="col-7 text-white mb-2"><%= new Date(ticket.closedAt).toLocaleString() %></dd>
+                <dt class="col-5 text-secondary">Closed by</dt>
+                <dd class="col-7 text-white mb-2"><code>&lt;@<%= ticket.closedBy %>&gt;</code></dd>
+                <% } %>
+                <% if (ticket.closeReason) { %>
+                <dt class="col-5 text-secondary">Reason</dt>
+                <dd class="col-7 text-white mb-2"><%= ticket.closeReason %></dd>
+                <% } %>
+                <% if (ticket.claimedBy) { %>
+                <dt class="col-5 text-secondary">Claimed by</dt>
+                <dd class="col-7 text-white mb-2"><code>&lt;@<%= ticket.claimedBy %>&gt;</code></dd>
+                <% } %>
+            </dl>
+        </div>
+
+        <% if (ticket.addedUsers?.length) { %>
+        <div class="card-dark p-4 mb-4">
+            <h6 class="fw-bold mb-3 text-white"><i class="bi bi-people me-2 text-secondary"></i>Added Users</h6>
+            <% ticket.addedUsers.forEach(uid => { %>
+            <div class="small text-secondary mb-1"><code>&lt;@<%= uid %>&gt;</code></div>
+            <% }) %>
+        </div>
+        <% } %>
+    </div>
+
+    <div class="col-lg-7">
+        <% if (ticket.answers?.length) { %>
+        <div class="card-dark p-4 mb-4">
+            <h6 class="fw-bold mb-3 text-white"><i class="bi bi-chat-left-quote me-2 text-secondary"></i>Answers</h6>
+            <% ticket.answers.forEach(a => { %>
+            <div class="mb-3">
+                <div class="small fw-semibold text-white mb-1"><%= a.question %></div>
+                <div class="p-2 rounded small text-secondary" style="background:#1e1f2e"><%= a.answer || '—' %></div>
+            </div>
+            <% }) %>
+        </div>
+        <% } %>
+
+        <% if (ticket.transcriptHtml) { %>
+        <div class="card-dark p-4">
+            <h6 class="fw-bold mb-2 text-white"><i class="bi bi-file-earmark-code me-2 text-secondary"></i>Transcript</h6>
+            <p class="small text-secondary mb-2">Full HTML transcript generated on ticket close.</p>
+            <a href="/transcripts/<%= ticket.transcriptHtml %>" target="_blank" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-box-arrow-up-right me-1"></i>Open Transcript
+            </a>
+        </div>
+        <% } %>
+    </div>
+</div>
+
+

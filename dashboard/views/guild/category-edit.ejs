@@ -1,0 +1,285 @@
+<%
+title = 'Category – ' + category.label;
+activePage = 'categories';
+%>
+
+<div class="d-flex align-items-center gap-2 mb-4">
+    <a href="/dashboard/<%= guildId %>/categories" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i></a>
+    <div>
+        <h5 class="fw-bold mb-0"><%= category.emoji %> <%= category.label %></h5>
+        <small class="text-secondary">Category Settings</small>
+    </div>
+</div>
+
+<form method="POST" action="/dashboard/<%= guildId %>/categories/<%= category._id %>">
+<div class="row g-4">
+
+<!-- ── Left column ──────────────────────────────────────────────────────── -->
+<div class="col-lg-8">
+
+    <!-- Identity -->
+    <div class="card-dark p-4 mb-4">
+        <h6 class="fw-bold mb-3 text-white"><i class="bi bi-tag me-2 text-secondary"></i>Identity</h6>
+        <div class="row g-3">
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold text-white">Emoji</label>
+                <input type="text" name="emoji" class="form-control form-control-dark text-center" value="<%= category.emoji || '🎫' %>" maxlength="4">
+            </div>
+            <div class="col-md-5">
+                <label class="form-label small fw-semibold text-white">Label <span class="text-danger">*</span></label>
+                <input type="text" name="label" class="form-control form-control-dark" value="<%= category.label %>" maxlength="80" required>
+            </div>
+            <div class="col-md-5">
+                <label class="form-label small fw-semibold text-white">Button Style</label>
+                <select name="buttonStyle" class="form-select form-control-dark">
+                    <% ['Primary','Secondary','Success','Danger'].forEach(s => { %>
+                    <option value="<%= s %>" <%= category.buttonStyle === s ? 'selected' : '' %>><%= s %></option>
+                    <% }) %>
+                </select>
+            </div>
+            <div class="col-12">
+                <label class="form-label small fw-semibold text-white">Description</label>
+                <input type="text" name="description" class="form-control form-control-dark" value="<%= category.description || '' %>" maxlength="100" placeholder="Short description (optional)">
+            </div>
+        </div>
+    </div>
+
+    <!-- Channels -->
+    <div class="card-dark p-4 mb-4">
+        <h6 class="fw-bold mb-3 text-white"><i class="bi bi-hash me-2 text-secondary"></i>Channels</h6>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold text-white">Category Channel</label>
+                <select name="categoryChannel" class="form-select form-control-dark">
+                    <option value="">— None —</option>
+                    <% guildChannels.filter(c => c.type === 4).forEach(c => { %>
+                    <option value="<%= c.id %>" <%= category.categoryChannel === c.id ? 'selected' : '' %>><%= c.name %></option>
+                    <% }) %>
+                </select>
+                <div class="form-text text-secondary">Discord category where ticket channels are created.</div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold text-white">Log Channel</label>
+                <select name="logChannel" class="form-select form-control-dark">
+                    <option value="">— None —</option>
+                    <% guildChannels.filter(c => c.type === 0).forEach(c => { %>
+                    <option value="<%= c.id %>" <%= category.logChannel === c.id ? 'selected' : '' %>><%= c.name %></option>
+                    <% }) %>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold text-white">Transcript Channel</label>
+                <select name="transcriptChannel" class="form-select form-control-dark">
+                    <option value="">— None —</option>
+                    <% guildChannels.filter(c => c.type === 0).forEach(c => { %>
+                    <option value="<%= c.id %>" <%= category.transcriptChannel === c.id ? 'selected' : '' %>><%= c.name %></option>
+                    <% }) %>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Roles -->
+    <div class="card-dark p-4 mb-4">
+        <h6 class="fw-bold mb-3 text-white"><i class="bi bi-shield-check me-2 text-secondary"></i>Roles</h6>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold text-white">Staff Roles</label>
+                <select name="staffRoles" class="form-select form-control-dark" multiple size="5">
+                    <% guildRoles.forEach(r => { %>
+                    <option value="<%= r.id %>" style="color:<%= r.color !== '#000000' ? r.color : 'inherit' %>"
+                        <%= category.staffRoles?.includes(r.id) ? 'selected' : '' %>><%= r.name %></option>
+                    <% }) %>
+                </select>
+                <div class="form-text text-secondary">Can view and manage tickets.</div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold text-white">Mention on Open</label>
+                <select name="mentionRoles" class="form-select form-control-dark" multiple size="5">
+                    <% guildRoles.forEach(r => { %>
+                    <option value="<%= r.id %>"
+                        <%= category.mentionRoles?.includes(r.id) ? 'selected' : '' %>><%= r.name %></option>
+                    <% }) %>
+                </select>
+                <div class="form-text text-secondary">Pinged when a ticket opens.</div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold text-white">Viewer Roles</label>
+                <select name="viewerRoles" class="form-select form-control-dark" multiple size="5">
+                    <% guildRoles.forEach(r => { %>
+                    <option value="<%= r.id %>"
+                        <%= category.viewerRoles?.includes(r.id) ? 'selected' : '' %>><%= r.name %></option>
+                    <% }) %>
+                </select>
+                <div class="form-text text-secondary">View-only access.</div>
+            </div>
+        </div>
+        <div class="form-text text-secondary mt-2"><small>Hold <kbd>Ctrl</kbd> / <kbd>Cmd</kbd> to select multiple.</small></div>
+    </div>
+
+    <!-- Behaviour -->
+    <div class="card-dark p-4 mb-4">
+        <h6 class="fw-bold mb-3 text-white"><i class="bi bi-sliders me-2 text-secondary"></i>Behaviour</h6>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold text-white">Channel Name Format</label>
+                <input type="text" name="ticketNameFormat" class="form-control form-control-dark"
+                       value="<%= category.ticketNameFormat || 'ticket-{count}' %>">
+                <div class="form-text text-secondary">Tokens: <code>{count}</code>, <code>{username}</code>, <code>{category}</code></div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold text-white">Max Tickets / User</label>
+                <input type="number" name="maxTicketsPerUser" class="form-control form-control-dark"
+                       value="<%= category.maxTicketsPerUser || 1 %>" min="1" max="20">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold text-white">Auto-Close (hours)</label>
+                <input type="number" name="autoCloseHours" class="form-control form-control-dark"
+                       value="<%= category.autoCloseHours || 0 %>" min="0" max="720">
+                <div class="form-text text-secondary">0 = disabled.</div>
+            </div>
+            <div class="col-12">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="enabled" id="chkEnabled"
+                           <%= category.enabled !== false ? 'checked' : '' %>>
+                    <label class="form-check-label text-white" for="chkEnabled">Category Enabled</label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Opening message -->
+    <div class="card-dark p-4 mb-4">
+        <h6 class="fw-bold mb-3 text-white"><i class="bi bi-chat-left-text me-2 text-secondary"></i>Opening Message Embed</h6>
+        <div class="row g-3">
+            <div class="col-12">
+                <label class="form-label small fw-semibold text-white">Title</label>
+                <input type="text" name="openMessage.title" class="form-control form-control-dark"
+                       value="<%= category.openMessage?.title || 'Support Ticket' %>" maxlength="256">
+            </div>
+            <div class="col-12">
+                <label class="form-label small fw-semibold text-white">Description</label>
+                <textarea name="openMessage.description" class="form-control form-control-dark" rows="4" maxlength="4096"><%= category.openMessage?.description || '' %></textarea>
+                <div class="form-text text-secondary">Use <code>{user}</code> to mention the ticket opener.</div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold text-white">Colour</label>
+                <input type="color" name="openMessage.color" class="form-control form-control-dark form-control-color w-100"
+                       value="<%= category.openMessage?.color || '#5865F2' %>">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold text-white">Thumbnail URL</label>
+                <input type="url" name="openMessage.thumbnail" class="form-control form-control-dark"
+                       value="<%= category.openMessage?.thumbnail || '' %>" placeholder="https://...">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold text-white">Footer</label>
+                <input type="text" name="openMessage.footer" class="form-control form-control-dark"
+                       value="<%= category.openMessage?.footer || '' %>" maxlength="2048">
+            </div>
+        </div>
+    </div>
+
+    <!-- Questions -->
+    <div class="card-dark p-4 mb-4">
+        <h6 class="fw-bold mb-3 text-white"><i class="bi bi-question-circle me-2 text-secondary"></i>Modal Questions <small class="text-secondary fw-normal">(max 5)</small></h6>
+        <p class="small text-secondary mb-3">These questions appear as form fields when a user opens a ticket in this category.</p>
+        <% for (let i = 0; i < 5; i++) {
+            const q = category.questions?.[i];
+        %>
+        <div class="question-block p-3 mb-3 rounded" style="background:#1a1b26;border:1px solid #2a2b3d">
+            <div class="d-flex align-items-center mb-2">
+                <span class="badge bg-blurple me-2">Q<%= i+1 %></span>
+                <span class="small text-secondary"><%= i === 0 ? '(leave blank to use default)' : '(optional)' %></span>
+            </div>
+            <div class="row g-2">
+                <div class="col-md-6">
+                    <input type="text" name="q_label_<%= i %>" class="form-control form-control-dark form-control-sm"
+                           placeholder="Question label" value="<%= q?.label || '' %>" maxlength="45">
+                </div>
+                <div class="col-md-6">
+                    <input type="text" name="q_placeholder_<%= i %>" class="form-control form-control-dark form-control-sm"
+                           placeholder="Placeholder text" value="<%= q?.placeholder || '' %>" maxlength="100">
+                </div>
+                <div class="col-md-3">
+                    <select name="q_style_<%= i %>" class="form-select form-control-dark form-select-sm">
+                        <option value="paragraph" <%= q?.style !== 'short' ? 'selected' : '' %>>Paragraph</option>
+                        <option value="short" <%= q?.style === 'short' ? 'selected' : '' %>>Short</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-check mt-1">
+                        <input class="form-check-input" type="checkbox" name="q_required_<%= i %>" id="q_req_<%= i %>"
+                               <%= q?.required !== false ? 'checked' : '' %>>
+                        <label class="form-check-label small text-white" for="q_req_<%= i %>">Required</label>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <input type="number" name="q_minLength_<%= i %>" class="form-control form-control-dark form-control-sm"
+                           placeholder="Min length" value="<%= q?.minLength || 1 %>" min="0" max="4000">
+                </div>
+                <div class="col-md-3">
+                    <input type="number" name="q_maxLength_<%= i %>" class="form-control form-control-dark form-control-sm"
+                           placeholder="Max length" value="<%= q?.maxLength || 1000 %>" min="1" max="4000">
+                </div>
+            </div>
+        </div>
+        <% } %>
+    </div>
+
+</div><!-- /left col -->
+
+<!-- ── Right column: save + preview ─────────────────────────────────────── -->
+<div class="col-lg-4">
+    <div class="card-dark p-4 mb-4 sticky-top" style="top:1rem">
+        <h6 class="fw-bold mb-3 text-white"><i class="bi bi-check2-circle me-2 text-secondary"></i>Save</h6>
+        <button type="submit" class="btn btn-primary w-100 mb-3">
+            <i class="bi bi-floppy me-2"></i>Save Changes
+        </button>
+        <div class="d-flex gap-2">
+            <a href="/dashboard/<%= guildId %>/categories" class="btn btn-outline-secondary flex-grow-1">Cancel</a>
+            <button type="button" class="btn btn-outline-danger flex-shrink-0"
+                    data-bs-toggle="modal" data-bs-target="#deleteModal">
+                <i class="bi bi-trash"></i>
+            </button>
+        </div>
+
+        <hr class="border-secondary">
+
+        <!-- Mini embed preview -->
+        <h6 class="small fw-semibold text-secondary mb-2">Opening Message Preview</h6>
+        <div class="embed-preview">
+            <div class="embed-bar" style="background:<%= category.openMessage?.color || '#5865F2' %>"></div>
+            <div class="embed-body">
+                <div class="embed-title fw-bold small"><%= category.openMessage?.title || 'Support Ticket' %></div>
+                <div class="embed-desc text-secondary mt-1" style="font-size:12px;max-height:80px;overflow:hidden"><%= (category.openMessage?.description || '').substring(0,200) %></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</div><!-- /row -->
+</form>
+
+<!-- Delete confirm modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content modal-dark">
+            <div class="modal-header border-secondary">
+                <h6 class="modal-title fw-bold text-danger">Delete Category</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body small text-secondary">
+                Are you sure you want to delete <strong class="text-white"><%= category.label %></strong>? This cannot be undone.
+            </div>
+            <div class="modal-footer border-secondary">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <form method="POST" action="/dashboard/<%= guildId %>/categories/<%= category._id %>/delete">
+                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+

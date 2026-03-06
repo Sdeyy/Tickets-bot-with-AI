@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= typeof title !== 'undefined' ? title + ' – ' : '' %><%= botName %> Dashboard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<div class="d-flex" id="app-wrapper">
+
+    <!-- ── Sidebar ─────────────────────────────────────────────────────── -->
+    <nav id="sidebar" class="d-flex flex-column flex-shrink-0 p-0">
+        <!-- Bot logo / name -->
+        <a href="/dashboard" class="sidebar-brand d-flex align-items-center gap-2 px-3 py-3 text-decoration-none">
+            <img src="<%= botAvatar %>" alt="Bot" class="rounded-circle" width="36" height="36" onerror="this.src='/img/default-bot.png'">
+            <span class="fw-bold fs-6 text-white"><%= botName %></span>
+        </a>
+        <hr class="sidebar-divider my-0">
+
+        <% if (typeof guildId !== 'undefined' && typeof botGuild !== 'undefined') { %>
+        <!-- Guild info pill -->
+        <div class="sidebar-guild px-3 py-2 d-flex align-items-center gap-2">
+            <% const guildIcon = botGuild.iconURL ? botGuild.iconURL({ size: 64 }) : null; %>
+            <% if (guildIcon) { %>
+                <img src="<%= guildIcon %>" alt="Guild" class="rounded-circle" width="28" height="28">
+            <% } else { %>
+                <div class="guild-placeholder rounded-circle d-flex align-items-center justify-content-center" style="width:28px;height:28px;background:#5865F2;font-size:12px;font-weight:700">
+                    <%= botGuild.name.charAt(0) %>
+                </div>
+            <% } %>
+            <span class="text-truncate small text-secondary fw-semibold"><%= botGuild.name %></span>
+        </div>
+        <hr class="sidebar-divider my-0">
+
+        <ul class="nav flex-column px-2 py-2 gap-1">
+            <li class="nav-item">
+                <a class="nav-link sidebar-link <%= typeof activePage !== 'undefined' && activePage === 'overview' ? 'active' : '' %>" href="/dashboard/<%= guildId %>">
+                    <i class="bi bi-grid-1x2"></i> Overview
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link sidebar-link <%= typeof activePage !== 'undefined' && activePage === 'panels' ? 'active' : '' %>" href="/dashboard/<%= guildId %>/panels">
+                    <i class="bi bi-layout-text-window-reverse"></i> Panels
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link sidebar-link <%= typeof activePage !== 'undefined' && activePage === 'categories' ? 'active' : '' %>" href="/dashboard/<%= guildId %>/categories">
+                    <i class="bi bi-folder2-open"></i> Categories
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link sidebar-link <%= typeof activePage !== 'undefined' && activePage === 'tickets' ? 'active' : '' %>" href="/dashboard/<%= guildId %>/tickets">
+                    <i class="bi bi-ticket-perforated"></i> Tickets
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link sidebar-link <%= typeof activePage !== 'undefined' && activePage === 'settings' ? 'active' : '' %>" href="/dashboard/<%= guildId %>/settings">
+                    <i class="bi bi-gear"></i> Settings
+                </a>
+            </li>
+        </ul>
+        <hr class="sidebar-divider my-0">
+        <div class="px-2 py-1">
+            <a class="nav-link sidebar-link" href="/dashboard"><i class="bi bi-arrow-left-circle"></i> All Servers</a>
+        </div>
+        <% } %>
+
+        <!-- Footer / user -->
+        <div class="sidebar-footer mt-auto px-3 py-3 border-top border-secondary">
+            <% if (user) { %>
+            <div class="d-flex align-items-center gap-2">
+                <img src="https://cdn.discordapp.com/avatars/<%= user.id %>/<%= user.avatar %>.png?size=32"
+                     alt="<%= user.username %>" class="rounded-circle" width="28" height="28"
+                     onerror="this.src='/img/default-avatar.png'">
+                <span class="small text-white fw-semibold text-truncate"><%= user.username %></span>
+                <a href="/logout" class="ms-auto btn btn-sm btn-outline-secondary py-0 px-1" title="Log out"><i class="bi bi-box-arrow-right"></i></a>
+            </div>
+            <% } else { %>
+            <a href="/auth/discord" class="btn btn-sm btn-primary w-100"><i class="bi bi-discord me-1"></i>Login</a>
+            <% } %>
+        </div>
+    </nav>
+
+    <!-- ── Main content ──────────────────────────────────────────────────── -->
+    <main id="main-content" class="flex-grow-1 overflow-auto">
+        <!-- Top bar -->
+        <div class="topbar px-4 py-3 d-flex align-items-center justify-content-between border-bottom border-secondary">
+            <h5 class="mb-0 fw-bold text-white"><%= typeof title !== 'undefined' ? title : 'Dashboard' %></h5>
+            <a href="https://github.com" target="_blank" class="text-secondary small text-decoration-none">
+                <i class="bi bi-question-circle me-1"></i>Documentation
+            </a>
+        </div>
+
+        <!-- Flash messages -->
+        <% if (req && req.query) { %>
+        <% if (req.query.success) { %>
+        <div class="mx-4 mt-3 alert alert-success alert-dismissible fade show py-2" role="alert">
+            <i class="bi bi-check-circle-fill me-1"></i>
+            <%= { saved: 'Changes saved successfully.', created: 'Created successfully.', deleted: 'Deleted successfully.', panel_created: 'Panel created successfully.' }[req.query.success] || 'Done!' %>
+            <button type="button" class="btn-close btn-close-white py-2" data-bs-dismiss="alert"></button>
+        </div>
+        <% } %>
+        <% if (req.query.error) { %>
+        <div class="mx-4 mt-3 alert alert-danger alert-dismissible fade show py-2" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+            <%= { name_required: 'Name is required.', not_found: 'Not found.', label_required: 'Label is required.' }[req.query.error] || 'An error occurred.' %>
+            <button type="button" class="btn-close btn-close-white py-2" data-bs-dismiss="alert"></button>
+        </div>
+        <% } %>
+        <% } %>
+
+        <!-- Page body -->
+        <div class="p-4">
+            <%- body %>
+        </div>
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/dashboard.js"></script>
+</body>
+</html>

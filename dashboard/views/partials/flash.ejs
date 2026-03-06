@@ -1,0 +1,16 @@
+<% if (typeof query !== 'undefined') { %>
+    <% if (query.success) { %>
+    <div class="alert alert-success alert-dismissible fade show py-2 mb-4" role="alert">
+        <i class="bi bi-check-circle-fill me-1"></i>
+        <%= ({ saved: 'Changes saved.', created: 'Created successfully.', deleted: 'Deleted.', panel_created: 'Panel created.', 'imported': 'Imported.' })[query.success] || 'Done!' %>
+        <button type="button" class="btn-close btn-close-white py-2" data-bs-dismiss="alert"></button>
+    </div>
+    <% } %>
+    <% if (query.error) { %>
+    <div class="alert alert-danger alert-dismissible fade show py-2 mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-1"></i>
+        <%= ({ name_required: 'A name is required.', label_required: 'A label is required.', not_found: 'Resource not found.' })[query.error] || 'An error occurred.' %>
+        <button type="button" class="btn-close btn-close-white py-2" data-bs-dismiss="alert"></button>
+    </div>
+    <% } %>
+<% } %>

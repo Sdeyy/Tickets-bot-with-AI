@@ -1,0 +1,90 @@
+<%
+title = 'Categories';
+activePage = 'categories';
+%>
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h5 class="fw-bold mb-1">Ticket Categories</h5>
+        <p class="text-secondary small mb-0">Each category defines a button type, staff roles, opening message and modal questions.</p>
+    </div>
+    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createCatModal">
+        <i class="bi bi-plus-circle me-1"></i>New Category
+    </button>
+</div>
+
+<% if (categories.length) { %>
+<div class="row g-3">
+<% categories.forEach(cat => {
+    const styleColors = { Primary: '#5865F2', Secondary: '#4e5058', Success: '#57F287', Danger: '#ED4245' };
+    const btnColor = styleColors[cat.buttonStyle] || '#5865F2';
+%>
+<div class="col-md-6 col-lg-4">
+    <div class="card-dark p-4 h-100 d-flex flex-column">
+        <div class="d-flex align-items-start gap-2 mb-3">
+            <span class="category-emoji fs-4"><%= cat.emoji || '🎫' %></span>
+            <div class="flex-grow-1 min-w-0">
+                <h6 class="fw-bold mb-0 text-white text-truncate"><%= cat.label %></h6>
+                <p class="small text-secondary mb-0 text-truncate"><%= cat.description || 'No description' %></p>
+            </div>
+            <span class="badge rounded-pill" style="background:<%= btnColor %>20;color:<%= btnColor %>;border:1px solid <%= btnColor %>40">
+                <%= cat.buttonStyle %>
+            </span>
+        </div>
+        <div class="small text-secondary mb-3 d-flex flex-column gap-1">
+            <div><i class="bi bi-people me-1"></i><%= cat.staffRoles?.length || 0 %> staff role(s)</div>
+            <div><i class="bi bi-question-circle me-1"></i><%= cat.questions?.length || 0 %> question(s)</div>
+            <div><i class="bi bi-hash me-1"></i><%= cat.maxTicketsPerUser || 1 %> max per user</div>
+        </div>
+        <div class="mt-auto d-flex gap-2 align-items-center">
+            <a href="/dashboard/<%= guildId %>/categories/<%= cat._id %>" class="btn btn-sm btn-outline-primary flex-grow-1">
+                <i class="bi bi-pencil me-1"></i>Configure
+            </a>
+            <% if (!cat.enabled) { %>
+            <span class="badge bg-secondary">Disabled</span>
+            <% } %>
+            <form method="POST" action="/dashboard/<%= guildId %>/categories/<%= cat._id %>/delete"
+                  onsubmit="return confirm('Delete category «<%= cat.label %>»?')">
+                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+            </form>
+        </div>
+    </div>
+</div>
+<% }) %>
+</div>
+
+<% } else { %>
+<div class="empty-state text-center py-5">
+    <i class="bi bi-folder2-open fs-1 text-secondary mb-3 d-block"></i>
+    <p class="text-secondary mb-3">No categories yet. A category defines one button type on your panels.</p>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createCatModal">
+        <i class="bi bi-plus-circle me-1"></i>Create Category
+    </button>
+</div>
+<% } %>
+
+<!-- Create modal -->
+<div class="modal fade" id="createCatModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form method="POST" action="/dashboard/<%= guildId %>/categories">
+            <div class="modal-content modal-dark">
+                <div class="modal-header border-secondary">
+                    <h6 class="modal-title fw-bold">New Category</h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <label class="form-label small fw-semibold text-white">Label</label>
+                    <input type="text" name="label" class="form-control form-control-dark"
+                           placeholder="e.g. General Support" maxlength="80" required>
+                    <div class="form-text text-secondary">This becomes the button text on the panel.</div>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create & Configure</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+

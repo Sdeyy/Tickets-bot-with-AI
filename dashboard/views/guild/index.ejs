@@ -1,0 +1,95 @@
+<%
+title = botGuild.name + ' – Overview';
+activePage = 'overview';
+%>
+
+<!-- Stats row -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="stat-card p-3">
+            <div class="stat-icon text-success mb-2"><i class="bi bi-ticket-perforated-fill fs-4"></i></div>
+            <div class="stat-value"><%= openCount %></div>
+            <div class="stat-label">Open Tickets</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card p-3">
+            <div class="stat-icon text-secondary mb-2"><i class="bi bi-check-circle-fill fs-4"></i></div>
+            <div class="stat-value"><%= closedCount %></div>
+            <div class="stat-label">Closed Tickets</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card p-3">
+            <div class="stat-icon text-primary mb-2"><i class="bi bi-layout-text-window-reverse fs-4"></i></div>
+            <div class="stat-value"><%= panels %></div>
+            <div class="stat-label">Panels</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card p-3">
+            <div class="stat-icon text-warning mb-2"><i class="bi bi-folder2-open fs-4"></i></div>
+            <div class="stat-value"><%= categories %></div>
+            <div class="stat-label">Categories</div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick actions -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card-dark p-4 h-100">
+            <h6 class="fw-bold mb-3"><i class="bi bi-lightning-fill text-warning me-2"></i>Quick Actions</h6>
+            <div class="d-flex flex-column gap-2">
+                <a href="/dashboard/<%= guildId %>/panels" class="btn btn-sm btn-outline-primary text-start">
+                    <i class="bi bi-plus-circle me-2"></i>Create / Manage Panels
+                </a>
+                <a href="/dashboard/<%= guildId %>/categories" class="btn btn-sm btn-outline-secondary text-start">
+                    <i class="bi bi-folder-plus me-2"></i>Add Ticket Category
+                </a>
+                <a href="/dashboard/<%= guildId %>/tickets" class="btn btn-sm btn-outline-secondary text-start">
+                    <i class="bi bi-clock-history me-2"></i>View Ticket Logs
+                </a>
+                <a href="/dashboard/<%= guildId %>/settings" class="btn btn-sm btn-outline-secondary text-start">
+                    <i class="bi bi-gear me-2"></i>Server Settings
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card-dark p-4 h-100">
+            <h6 class="fw-bold mb-3"><i class="bi bi-clock-history text-primary me-2"></i>Recent Tickets</h6>
+            <% if (recent.length) { %>
+            <div class="d-flex flex-column gap-2">
+                <% recent.forEach(t => { %>
+                <a href="/dashboard/<%= guildId %>/tickets/<%= t._id %>" class="d-flex align-items-center gap-2 text-decoration-none text-white small">
+                    <span class="badge <%= t.status === 'open' ? 'bg-success' : t.status === 'closed' ? 'bg-secondary' : 'bg-danger' %>">
+                        <%= t.status %>
+                    </span>
+                    <span class="text-secondary">#<%= String(t.ticketNumber).padStart(4,'0') %></span>
+                    <span class="text-truncate">&lt;@<%= t.userId %>&gt;</span>
+                    <span class="ms-auto text-secondary text-nowrap" style="font-size:11px">
+                        <%= new Date(t.createdAt).toLocaleDateString() %>
+                    </span>
+                </a>
+                <% }) %>
+            </div>
+            <% } else { %>
+            <p class="text-secondary small mb-0">No tickets yet.</p>
+            <% } %>
+        </div>
+    </div>
+</div>
+
+<!-- Bot info -->
+<div class="card-dark p-4">
+    <h6 class="fw-bold mb-3"><i class="bi bi-info-circle text-secondary me-2"></i>Bot Info</h6>
+    <div class="row g-2 small text-secondary">
+        <div class="col-6 col-md-3"><strong class="text-white">Tag:</strong> <%= botName %></div>
+        <div class="col-6 col-md-3"><strong class="text-white">Members:</strong> <%= botGuild.memberCount.toLocaleString() %></div>
+        <div class="col-6 col-md-3"><strong class="text-white">Channels:</strong> <%= botGuild.channels.cache.size %></div>
+        <div class="col-6 col-md-3"><strong class="text-white">Roles:</strong> <%= botGuild.roles.cache.size %></div>
+    </div>
+</div>
+
+

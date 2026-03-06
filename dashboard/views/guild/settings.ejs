@@ -1,0 +1,63 @@
+<%
+title = 'Settings';
+activePage = 'settings';
+%>
+
+<form method="POST" action="/dashboard/<%= guildId %>/settings">
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card-dark p-4 mb-4">
+            <h6 class="fw-bold mb-3 text-white"><i class="bi bi-gear me-2 text-secondary"></i>Global Settings</h6>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold text-white">Global Transcript Channel</label>
+                    <select name="transcriptChannel" class="form-select form-control-dark">
+                        <option value="">— None (use category setting) —</option>
+                        <% guildChannels.filter(c => c.type === 0).forEach(c => { %>
+                        <option value="<%= c.id %>" <%= guildDoc?.settings?.transcriptChannel === c.id ? 'selected' : '' %>><%= c.name %></option>
+                        <% }) %>
+                    </select>
+                    <div class="form-text text-secondary">Fallback transcript channel for categories without one configured.</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold text-white">Global Max Open Tickets / User</label>
+                    <input type="number" name="globalMaxTickets" class="form-control form-control-dark"
+                           value="<%= guildDoc?.settings?.globalMaxTickets || 5 %>" min="1" max="50">
+                    <div class="form-text text-secondary">Across all categories.</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold text-white">Default Channel Name Format</label>
+                    <input type="text" name="ticketNameFormat" class="form-control form-control-dark"
+                           value="<%= guildDoc?.settings?.ticketNameFormat || 'ticket-{count}' %>">
+                    <div class="form-text text-secondary">Tokens: <code>{count}</code>, <code>{username}</code>, <code>{category}</code></div>
+                </div>
+                <div class="col-12">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="dmOnClose" id="chkDm"
+                               <%= guildDoc?.settings?.dmOnClose !== false ? 'checked' : '' %>>
+                        <label class="form-check-label text-white" for="chkDm">DM user when their ticket is closed</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card-dark p-4 mb-4">
+            <h6 class="fw-bold mb-3 text-white"><i class="bi bi-info-circle me-2 text-secondary"></i>Bot Info</h6>
+            <dl class="row small mb-0">
+                <dt class="col-5 text-secondary">Bot Name</dt>
+                <dd class="col-7 text-white"><%= botName %></dd>
+                <dt class="col-5 text-secondary">Guild ID</dt>
+                <dd class="col-7"><code class="text-secondary small"><%= guildId %></code></dd>
+                <dt class="col-5 text-secondary">Members</dt>
+                <dd class="col-7 text-white"><%= botGuild.memberCount.toLocaleString() %></dd>
+            </dl>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">
+            <i class="bi bi-floppy me-2"></i>Save Settings
+        </button>
+    </div>
+</div>
+</form>
+
+

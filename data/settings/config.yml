@@ -1,0 +1,26 @@
+# ─────────────────────────────────────────
+#  Tickets Bot – Configuration
+# ─────────────────────────────────────────
+
+BOT_CONFIG:
+  # Discord bot token (from Discord Developer Portal)
+  TOKEN: "your-bot-token-here"
+  # Register slash commands only in this guild (blank = global)
+  GUILD_ID: "your-guild-id"
+  # Application (client) ID
+  BOT_ID: "your-client-id"
+  # MongoDB connection URI
+  MONGO_URI: "mongodb://localhost:27017/tickets-bot"
+  # Default embed accent colour (hex integer)
+  EMBED_COLOR: 0x5865F2
+
+DASHBOARD_CONFIG:
+  # Port the web dashboard listens on
+  PORT: 3000
+  # Secret used to sign session cookies (change this!)
+  SECRET: "RandomSecretKey"
+  # Public URL of the dashboard (used for OAuth2 callback)
+  URL: "http://localhost:3000"
+  # OAuth2 – Discord application client secret
+  # Get it from: https://discord.com/developers/applications → OAuth2 → Client Secret
+  CLIENT_SECRET: "your_bot_client_secret_here"
