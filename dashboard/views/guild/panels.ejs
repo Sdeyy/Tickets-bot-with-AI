@@ -21,7 +21,7 @@ activePage = 'panels';
         <div class="d-flex align-items-start gap-2 mb-2">
             <div class="flex-grow-1">
                 <h6 class="fw-bold mb-0 text-white"><%= p.name %></h6>
-                <p class="small text-secondary mb-0 mt-1 text-truncate"><%= p.embed?.description || 'No description' %></p>
+                <p class="small text-secondary mb-0 mt-1" style="word-break:break-word;white-space:normal"><%= p.embed?.description || 'No description' %></p>
             </div>
             <% if (p.channelId && p.messageId) { %>
             <span class="badge bg-success flex-shrink-0">Live</span>

@@ -103,6 +103,7 @@ module.exports = (app, client, passport) => {
                 ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.${g.icon.startsWith('a_') ? 'gif' : 'png'}?size=128`
                 : null
         }));
+        res.locals.layout = false;
         res.render('servers', { guilds });
     });
 

@@ -45,8 +45,10 @@ activePage = 'tickets';
             <td class="text-secondary small"><%= new Date(t.createdAt).toLocaleString() %></td>
             <td class="text-secondary small"><%= t.closedAt ? new Date(t.closedAt).toLocaleString() : '—' %></td>
             <td>
-                <a href="/dashboard/<%= guildId %>/tickets/<%= t._id %>" class="btn btn-sm btn-outline-secondary py-0 px-2">
-                    <i class="bi bi-eye" style="font-size:12px"></i>
+                <a href="/dashboard/<%= guildId %>/tickets/<%= t._id %>" 
+                   class="btn btn-sm btn-outline-primary py-1 px-3 d-inline-flex align-items-center gap-1">
+                    <i class="bi bi-eye" style="font-size:13px"></i>
+                    <span style="font-size:12px">View</span>
                 </a>
             </td>
         </tr>
